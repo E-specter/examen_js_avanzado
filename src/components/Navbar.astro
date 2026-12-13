@@ -1,0 +1,18 @@
+---
+const { active = '' } = Astro.props;
+---
+<nav>
+  <strong>Mi aplicación</strong>
+  <a href="/dashboard" aria-current={active === 'dashboard' ? 'page' : undefined}>Dashboard</a>
+  <a href="/productos" aria-current={active === 'productos' ? 'page' : undefined}>Productos</a>
+  <span class="spacer"></span>
+  <button id="logout-button" type="button">Cerrar sesión</button>
+</nav>
+<script>
+  import { logoutUser } from '../lib/auth.js';
+
+  document.querySelector('#logout-button')?.addEventListener('click', () => {
+    logoutUser();
+    window.location.href = '/login';
+  });
+</script>

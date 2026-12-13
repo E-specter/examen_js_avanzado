@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import '../styles/global.css';
+---
+<BaseLayout title="Productos">
+  <Navbar active="productos" />
+  <main>
+    <section class="panel">
+      <h1>Productos</h1>
+      <label for="search">Buscar por nombre</label>
+      <input id="search" type="search" placeholder="Ej. teléfono, laptop..." />
+      <p id="status" role="status">Cargando productos...</p>
+      <div id="product-list" class="product-grid"></div>
+    </section>
+  </main>
+  <script>
+    import { getSession } from '../lib/auth.js';
+    import { getProducts } from '../lib/products.js';
+
+    if (!getSession()) window.location.replace('/login');
+
+    const list = document.querySelector('#product-list');
+    const search = document.querySelector('#search');
+    const status = document.querySelector('#status');
+    let products = [];
+
+    function renderProducts(items) {
+      list.replaceChildren();
+
+      if (items.length === 0) {
+        status.textContent = 'No se encontraron productos.';
+        return;
+      }
+
+      status.textContent = `${items.length} producto(s)`;
+      for (const product of items) {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+
+        const image = document.createElement('img');
+        image.src = product.thumbnail;
+        image.alt = product.title;
+        image.loading = 'lazy';
+
+        const title = document.createElement('h3');
+        title.textContent = product.title;
+
+        const description = document.createElement('p');
+        description.textContent = product.description;
+
+        const price = document.createElement('p');
+        price.className = 'price';
+        price.textContent = `$ ${product.price}`;
+
+        card.append(image, title, description, price);
+        list.append(card);
+      }
+    }
+
+    search?.addEventListener('input', () => {
+      const term = search.value.trim().toLowerCase();
+      const filtered = products.filter((product) => product.title.toLowerCase().includes(term));
+      renderProducts(filtered);
+    });
+
+    try {
+      products = await getProducts();
+      renderProducts(products);
+    } catch (error) {
+      status.textContent = error.message || 'Ocurrió un error al cargar los productos.';
+    }
+  </script>
+</BaseLayout>

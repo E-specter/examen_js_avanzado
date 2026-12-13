@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/global.css';
+---
+<BaseLayout title="Iniciar sesión">
+  <main class="panel">
+    <h1>Iniciar sesión</h1>
+    <form id="login-form">
+      <label for="email">Correo electrónico</label>
+      <input id="email" name="email" type="email" autocomplete="email" required />
+      <label for="password">Contraseña</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+      <button id="login-button" type="submit">Entrar</button>
+      <p id="message" class="message" role="status"></p>
+    </form>
+    <p>¿No tienes cuenta? <a href="/registro">Regístrate</a>.</p>
+    <button id="reset-attempts" type="button">Restablecer intentos (demo)</button>
+  </main>
+  <script>
+    import { loginUser, resetDemoAttempts } from '../lib/auth.js';
+
+    const form = document.querySelector('#login-form');
+    const message = document.querySelector('#message');
+    const loginButton = document.querySelector('#login-button');
+
+    form?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const formData = new FormData(form);
+      const result = loginUser({
+        email: String(formData.get('email') || ''),
+        password: String(formData.get('password') || '')
+      });
+
+      if (result.ok) {
+        window.location.href = '/dashboard';
+        return;
+      }
+
+      message.textContent = result.message;
+      if (result.locked) loginButton.disabled = true;
+    });
+
+    document.querySelector('#reset-attempts')?.addEventListener('click', () => {
+      resetDemoAttempts();
+      loginButton.disabled = false;
+      message.textContent = 'Intentos restablecidos.';
+    });
+  </script>
+</BaseLayout>
